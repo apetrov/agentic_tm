@@ -11,7 +11,13 @@ class ProjectsController < ApplicationController
       return
     end
 
-    project = Project.with_full_status.find_by!(git_repo: Project.normalize_git_repo(params[:git_repo]))
+    normalized_git_repo = Project.normalize_git_repo(params[:git_repo])
+    if normalized_git_repo.blank?
+      render json: { errors: [Project::GIT_REPO_FORMAT_ERROR] }, status: :unprocessable_entity
+      return
+    end
+
+    project = Project.with_full_status.find_by!(git_repo: normalized_git_repo)
 
     render json: project_status(project)
   end

@@ -15,6 +15,32 @@ RSpec.describe "Projects" do
       expect(response.parsed_body.fetch("git_repo")).to eq("github.com/example/planner")
       expect(Project.last.git_repo).to eq("github.com/example/planner")
     end
+
+    it "rejects malformed git_repo values" do
+      post projects_path,
+        params: {
+          name: "Planner",
+          git_repo: "github.com/example"
+        },
+        as: :json
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body.fetch("errors")).to include("Git repo #{Project::GIT_REPO_FORMAT_ERROR}")
+    end
+
+    it "rejects duplicate git_repo values after normalization" do
+      Project.create!(name: "Planner", git_repo: "github.com/example/planner")
+
+      post projects_path,
+        params: {
+          name: "Duplicate",
+          git_repo: "git@github.com:example/planner.git"
+        },
+        as: :json
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body.fetch("errors")).to include("Git repo has already been taken")
+    end
   end
 
   describe "GET /projects/:id" do
@@ -88,6 +114,22 @@ RSpec.describe "Projects" do
       expect(response).to have_http_status(422)
       expect(response.parsed_body.fetch("errors")).to include("Git repo can't be blank")
     end
+
+    it "returns validation errors when git_repo is malformed" do
+      get lookup_projects_path, params: { git_repo: "github.com/example" }
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body.fetch("errors")).to include(Project::GIT_REPO_FORMAT_ERROR)
+    end
+
+    it "returns not found when no project matches the normalized git_repo" do
+      Project.create!(name: "Planner", git_repo: "github.com/example/planner")
+
+      get lookup_projects_path, params: { git_repo: "https://github.com/example/other.git" }
+
+      expect(response).to have_http_status(404)
+      expect(response.parsed_body.fetch("error")).to include("Couldn't find Project")
+    end
   end
 
   describe "PATCH /projects/:id" do
@@ -101,6 +143,18 @@ RSpec.describe "Projects" do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.fetch("git_repo")).to eq("github.com/example/renamed")
       expect(project.reload.git_repo).to eq("github.com/example/renamed")
+    end
+
+    it "rejects malformed git_repo updates" do
+      project = Project.create!(name: "Planner", git_repo: "github.com/example/planner")
+
+      patch project_path(project),
+        params: { git_repo: "github.com/example" },
+        as: :json
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body.fetch("errors")).to include("Git repo #{Project::GIT_REPO_FORMAT_ERROR}")
+      expect(project.reload.git_repo).to eq("github.com/example/planner")
     end
   end
 end
