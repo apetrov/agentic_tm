@@ -56,9 +56,9 @@ Example request body:
   ```
 - Deletions return `204 No Content`.
 
-## Suggested Status Values
+## Status Values
 
-The API does not currently enforce enumerated statuses, but agents should stay consistent.
+The API enforces the following status values:
 
 - Epic statuses: `planned`, `in_progress`, `blocked`, `done`
 - Task statuses: `todo`, `in_progress`, `blocked`, `done`
