@@ -5,8 +5,19 @@ class ProjectsController < ApplicationController
     render json: Project.order(:created_at)
   end
 
+  def lookup
+    if params[:git_repo].blank?
+      render json: { errors: ["Git repo can't be blank"] }, status: :unprocessable_entity
+      return
+    end
+
+    project = Project.with_full_status.find_by!(git_repo: params[:git_repo])
+
+    render json: project_status(project)
+  end
+
   def show
-    render json: @project.as_json(include: { epics: { include: { tasks: { include: :comments } } } })
+    render json: project_status(@project)
   end
 
   def create
@@ -35,10 +46,14 @@ class ProjectsController < ApplicationController
   private
 
   def set_project
-    @project = Project.includes(epics: { tasks: :comments }).find(params[:id])
+    @project = Project.with_full_status.find(params[:id])
   end
 
   def project_params
-    params.permit(:name, :description)
+    params.permit(:name, :description, :git_repo)
+  end
+
+  def project_status(project)
+    project.as_json(include: { epics: { include: { tasks: { include: :comments } } } })
   end
 end

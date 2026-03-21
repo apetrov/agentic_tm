@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_21_101131) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_21_112000) do
   create_table "comments", force: :cascade do |t|
     t.string "author", null: false
     t.text "body", null: false
@@ -33,8 +33,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_21_101131) do
   create_table "projects", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
+    t.string "git_repo"
     t.string "name", null: false
     t.datetime "updated_at", null: false
+    t.index ["git_repo"], name: "index_projects_on_git_repo", unique: true
   end
 
   create_table "tasks", force: :cascade do |t|

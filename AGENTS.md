@@ -155,6 +155,12 @@ Project fields:
 
 - `name` required
 - `description` optional
+- `git_repo` optional, unique git remote used for repo-based lookup
+
+Project lookup:
+
+- `GET /projects/lookup?git_repo=:remote`
+  Fetch the project for a specific git remote, including nested epics, tasks, and task comments.
 
 ### Epics
 
