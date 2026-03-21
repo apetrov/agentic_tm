@@ -11,7 +11,7 @@ class ProjectsController < ApplicationController
       return
     end
 
-    project = Project.with_full_status.find_by!(git_repo: params[:git_repo])
+    project = Project.with_full_status.find_by!(git_repo: Project.normalize_git_repo(params[:git_repo]))
 
     render json: project_status(project)
   end

@@ -39,9 +39,9 @@ Run the test suite with `bundle exec rspec`.
 ## Development Notes
 
 - Requests use JSON bodies with top-level attributes, for example `{ "name": "Roadmap" }`
-- Projects may include a `git_repo` field so agents can resolve the right coordination space from the current repository remote
+- Projects may include a `git_repo` field in canonical `github.com/user/project` form so agents can resolve the right coordination space from either SSH or HTTPS remotes
 - `GET /projects/:id` returns the full nested project status including epics, tasks, and comments
-- `GET /projects/lookup?git_repo=...` returns the full nested project status for the matching repository
+- `GET /projects/lookup?git_repo=...` normalizes SSH and HTTPS remotes to the canonical `github.com/user/project` form before matching
 - Responses are plain Rails JSON serialization for each record
 - Validation failures return `422` with `{ "errors": [...] }`
 - Missing records return `404` with `{ "error": "..." }`

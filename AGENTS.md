@@ -155,12 +155,12 @@ Project fields:
 
 - `name` required
 - `description` optional
-- `git_repo` optional, unique git remote used for repo-based lookup
+- `git_repo` optional, unique canonical repo id in `github.com/user/project` form used for repo-based lookup
 
 Project lookup:
 
 - `GET /projects/lookup?git_repo=:remote`
-  Fetch the project for a specific git remote, including nested epics, tasks, and task comments.
+  Fetch the project for a specific git remote, including nested epics, tasks, and task comments. The server accepts SSH, HTTPS, or canonical input and normalizes it to `github.com/user/project` before matching.
 
 ### Epics
 

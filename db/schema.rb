@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_21_112000) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_21_113600) do
   create_table "comments", force: :cascade do |t|
     t.string "author", null: false
     t.text "body", null: false

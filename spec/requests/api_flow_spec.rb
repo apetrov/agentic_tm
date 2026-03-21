@@ -25,7 +25,7 @@ RSpec.describe "API flow" do
 
       expect(response).to have_http_status(:created)
       project_id = response.parsed_body.fetch("id")
-      expect(response.parsed_body.fetch("git_repo")).to eq("https://github.com/example/planner.git")
+      expect(response.parsed_body.fetch("git_repo")).to eq("github.com/example/planner")
 
       post project_epics_path(project_id),
         params: { title: "Delivery", description: "Ship the API", status: "planned" },
