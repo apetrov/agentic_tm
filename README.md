@@ -39,6 +39,7 @@ Run the test suite with `bundle exec rspec`.
 ## Development Notes
 
 - Requests use JSON bodies with top-level attributes, for example `{ "name": "Roadmap" }`
+- `GET /projects/:id` returns the full nested project status including epics, tasks, and comments
 - Responses are plain Rails JSON serialization for each record
 - Validation failures return `422` with `{ "errors": [...] }`
 - Missing records return `404` with `{ "error": "..." }`

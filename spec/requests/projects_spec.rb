@@ -2,10 +2,11 @@ require "rails_helper"
 
 RSpec.describe "Projects" do
   describe "GET /projects/:id" do
-    it "returns project status with nested epics and tasks" do
+    it "returns project status with nested epics, tasks, and comments" do
       project = Project.create!(name: "Planner", description: "Agent planning space")
       epic = project.epics.create!(title: "Delivery", description: "Ship the API", status: "planned")
       task = epic.tasks.create!(title: "Build tasks API", description: "CRUD for tasks", status: "todo")
+      comment = task.comments.create!(author: "review-agent", body: "Ready for validation.")
 
       get project_path(project), as: :json
 
@@ -21,6 +22,10 @@ RSpec.describe "Projects" do
       tasks = epics.first.fetch("tasks")
       expect(tasks.length).to eq(1)
       expect(tasks.first.fetch("id")).to eq(task.id)
+
+      comments = tasks.first.fetch("comments")
+      expect(comments.length).to eq(1)
+      expect(comments.first.fetch("id")).to eq(comment.id)
     end
   end
 end
