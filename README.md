@@ -24,10 +24,12 @@ make run
 bundle exec rspec
 ```
 
+`make run` starts the Rails API on `http://localhost:3333`.
+
 The default health check is available at `GET /up`.
+The served agent contract is available at `GET /AGENTS.md`.
 
 If you prefer to invoke Rails directly, `make run` wraps `bin/rails server --port 3333`.
-Run the test suite with `bundle exec rspec`.
 
 ## Resource Model
 
@@ -36,12 +38,26 @@ Run the test suite with `bundle exec rspec`.
 - A `Task` belongs to an `Epic` and has many `Comments`
 - A `Comment` belongs to a `Task`
 
-## Development Notes
+## Current API Behavior
 
 - Requests use JSON bodies with top-level attributes, for example `{ "name": "Roadmap" }`
-- Projects may include a `git_repo` field in canonical `github.com/user/project` form so agents can resolve the right coordination space from either SSH or HTTPS remotes
+- Projects may include a `git_repo` field in canonical `github.com/user/project` form
+- `git_repo` input is normalized from SSH, HTTPS, or canonical input before being stored or matched
 - `GET /projects/:id` returns the full nested project status including epics, tasks, and comments
-- `GET /projects/lookup?git_repo=...` normalizes SSH and HTTPS remotes to the canonical `github.com/user/project` form before matching
+- `GET /projects/lookup?git_repo=...` resolves a project from repo context using the normalized repo id
+- Epic statuses are enforced as `planned`, `in_progress`, `blocked`, or `done`
+- Task statuses are enforced as `todo`, `in_progress`, `blocked`, or `done`
+- Comments accept either top-level JSON attributes or nested `comment` payloads
 - Responses are plain Rails JSON serialization for each record
 - Validation failures return `422` with `{ "errors": [...] }`
 - Missing records return `404` with `{ "error": "..." }`
+
+## Local Verification
+
+Run the request-spec suite with:
+
+```bash
+bundle exec rspec
+```
+
+The current repository state does not include a GitHub Actions CI workflow, so verification is local unless you add automation back.
