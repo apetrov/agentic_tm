@@ -42,6 +42,7 @@ RSpec.describe "Tasks" do
 
       patch project_epic_task_path(project, epic, task),
         params: {
+          lock_version: task.lock_version,
           priority: "urgent",
           labels: ["release"],
           branch_name: "codex/release-api",
@@ -64,6 +65,7 @@ RSpec.describe "Tasks" do
       expect(task.branch_name).to eq("codex/release-api")
       expect(task.pr_url).to eq("https://github.com/example/planner/pull/21")
       expect(task.commit_sha).to eq("fedcba987654321")
+      expect(task.lock_version).to eq(1)
     end
 
     it "rejects invalid priority values" do
@@ -91,6 +93,63 @@ RSpec.describe "Tasks" do
     end
   end
 
+  describe "coordination safety" do
+    it "rejects duplicate task titles within the same epic" do
+      project = Project.create!(name: "Planner")
+      epic = project.epics.create!(title: "Delivery", status: "planned")
+      epic.tasks.create!(title: "Build API", status: "todo")
+
+      post project_epic_tasks_path(project, epic),
+        params: { title: "  build api  ", status: "todo" },
+        as: :json
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body.fetch("errors")).to include("Title has already been taken")
+    end
+
+    it "allows the same task title in a different epic" do
+      project = Project.create!(name: "Planner")
+      epic = project.epics.create!(title: "Delivery", status: "planned")
+      other_epic = project.epics.create!(title: "Review", status: "planned")
+      epic.tasks.create!(title: "Build API", status: "todo")
+
+      post project_epic_tasks_path(project, other_epic),
+        params: { title: "Build API", status: "todo" },
+        as: :json
+
+      expect(response).to have_http_status(:created)
+    end
+
+    it "requires lock_version on updates" do
+      project = Project.create!(name: "Planner")
+      epic = project.epics.create!(title: "Delivery", status: "planned")
+      task = epic.tasks.create!(title: "Build API", status: "todo")
+
+      patch project_epic_task_path(project, epic, task),
+        params: { status: "in_progress" },
+        as: :json
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body.fetch("errors")).to include(Task::LOCK_VERSION_REQUIRED_ERROR)
+      expect(task.reload.status).to eq("todo")
+    end
+
+    it "rejects stale updates with a conflict response" do
+      project = Project.create!(name: "Planner")
+      epic = project.epics.create!(title: "Delivery", status: "planned")
+      task = epic.tasks.create!(title: "Build API", status: "todo")
+      task.update!(status: "in_progress", lock_version: task.lock_version)
+
+      patch project_epic_task_path(project, epic, task),
+        params: { status: "done", lock_version: 0 },
+        as: :json
+
+      expect(response).to have_http_status(:conflict)
+      expect(response.parsed_body.fetch("errors")).to include("Update conflict: record changed since it was loaded. Refresh and retry with the latest lock_version.")
+      expect(task.reload.status).to eq("in_progress")
+    end
+  end
+
   describe "GET /projects/:project_id/epics/:epic_id/tasks" do
     it "filters tasks by status" do
       project = Project.create!(name: "Planner")
@@ -103,6 +162,7 @@ RSpec.describe "Tasks" do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.pluck("id")).to eq([matching_task.id])
       expect(response.parsed_body.first.fetch("labels")).to eq([])
+      expect(response.parsed_body.first.fetch("lock_version")).to eq(0)
     end
 
     it "filters tasks by assignee" do

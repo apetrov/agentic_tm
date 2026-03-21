@@ -25,6 +25,11 @@ class TasksController < ApplicationController
   end
 
   def update
+    if params[:lock_version].blank?
+      render json: { errors: [Task::LOCK_VERSION_REQUIRED_ERROR] }, status: :unprocessable_entity
+      return
+    end
+
     if @task.update(task_params)
       render json: @task
     else
@@ -52,7 +57,7 @@ class TasksController < ApplicationController
   end
 
   def task_params
-    permitted = params.permit(:title, :description, :status, :assignee, :due_on, :priority, :branch_name, :pr_url, :commit_sha, labels: [])
+    permitted = params.permit(:title, :description, :status, :assignee, :due_on, :priority, :branch_name, :pr_url, :commit_sha, :lock_version, labels: [])
     permitted[:labels] = params[:labels] if params.key?(:labels)
     permitted
   end

@@ -208,6 +208,11 @@ Task fields:
 - `branch_name` optional
 - `pr_url` optional
 - `commit_sha` optional
+- `lock_version` returned on reads and required on task updates for optimistic locking; stale updates return `409`
+
+Task coordination rules:
+
+- Task titles must be unique within an epic, case-insensitively after trimming whitespace.
 
 ### Comments
 

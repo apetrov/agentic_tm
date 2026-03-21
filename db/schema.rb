@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_21_122500) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_21_123500) do
   create_table "comments", force: :cascade do |t|
     t.string "author", null: false
     t.text "body", null: false
@@ -48,6 +48,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_21_122500) do
     t.date "due_on"
     t.integer "epic_id", null: false
     t.text "labels", default: "[]", null: false
+    t.integer "lock_version", default: 0, null: false
     t.string "pr_url"
     t.string "priority"
     t.string "status", default: "todo", null: false

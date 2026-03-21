@@ -4,11 +4,13 @@ class Task < ApplicationRecord
   STATUS_FILTER_ERROR = "Status must be one of: #{STATUSES.join(', ')}".freeze
   UPDATED_SINCE_FILTER_ERROR = "updated_since must be an ISO 8601 timestamp".freeze
   LABELS_FORMAT_ERROR = "must be an array of non-empty strings".freeze
+  LOCK_VERSION_REQUIRED_ERROR = "lock_version is required for task updates".freeze
 
   belongs_to :epic
   has_many :comments, dependent: :destroy
 
   validates :title, :status, presence: true
+  validates :title, uniqueness: { scope: :epic_id, case_sensitive: false }
   validates :status, inclusion: { in: STATUSES }
   validates :priority, inclusion: { in: PRIORITIES }, allow_nil: true
   validate :labels_must_be_string_array
@@ -19,6 +21,7 @@ class Task < ApplicationRecord
   scope :updated_since, ->(timestamp) { where("updated_at >= ?", timestamp) }
 
   before_validation :normalize_labels_storage
+  before_validation :normalize_title
 
   def labels
     parse_labels_value(self[:labels])
@@ -44,6 +47,10 @@ class Task < ApplicationRecord
 
   def normalize_labels_storage
     self[:labels] = "[]" if self[:labels].nil?
+  end
+
+  def normalize_title
+    self.title = title.to_s.strip.presence
   end
 
   def labels_must_be_string_array

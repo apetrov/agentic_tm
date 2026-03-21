@@ -43,7 +43,7 @@ RSpec.describe "Workflow state validation" do
       task = epic.tasks.create!(title: "Build tasks API", status: "todo")
 
       patch project_epic_task_path(project, epic, task),
-        params: { status: "queued" },
+        params: { status: "queued", lock_version: task.lock_version },
         as: :json
 
       expect(response).to have_http_status(422)

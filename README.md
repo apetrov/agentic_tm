@@ -48,6 +48,7 @@ If you prefer to invoke Rails directly, `make run` wraps `bin/rails server --por
 - Malformed `git_repo` values are rejected with `422` on create, update, and lookup
 - `GET /projects/:project_id/epics/:epic_id/tasks` accepts optional `status`, `assignee`, and `updated_since` filters for agent workflows
 - Tasks also support optional coding-work metadata fields: `priority`, `labels`, `branch_name`, `pr_url`, and `commit_sha`
+- Task updates require the current `lock_version`; stale writes return `409`, and duplicate task titles are rejected within the same epic
 - Epic statuses are enforced as `planned`, `in_progress`, `blocked`, or `done`
 - Task statuses are enforced as `todo`, `in_progress`, `blocked`, or `done`
 - Comments accept either top-level JSON attributes or nested `comment` payloads
