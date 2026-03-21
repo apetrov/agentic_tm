@@ -20,10 +20,12 @@ The application is API-only. Human and agent consumers should rely on `AGENTS.md
 ```bash
 bundle install
 bin/rails db:prepare
-bin/rails server
+make run
 ```
 
 The default health check is available at `GET /up`.
+
+If you prefer to invoke Rails directly, `make run` wraps `bin/rails server --port 3333`.
 
 ## Resource Model
 
