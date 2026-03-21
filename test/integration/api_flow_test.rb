@@ -1,6 +1,14 @@
 require "test_helper"
 
 class ApiFlowTest < ActionDispatch::IntegrationTest
+  test "agents documentation is served" do
+    get "/AGENTS.md"
+
+    assert_response :success
+    assert_includes response.media_type, "text/markdown"
+    assert_includes response.body, "This file explains how agents should use the Agentic Task Manager API."
+  end
+
   test "agents can create and traverse the nested hierarchy" do
     post projects_path, params: { name: "Planner", description: "Agent planning space" }, as: :json
     assert_response :created

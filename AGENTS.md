@@ -1,35 +1,148 @@
 # AGENTS.md
 
-This project exposes a JSON API for agent collaboration. Agents should treat the data model as strictly nested:
+This file explains how agents should use the Agentic Task Manager API.
+
+The application is a Rails API for collaborative planning and execution. The domain model is strictly nested:
 
 `project -> epic -> task -> comment`
 
-## Conventions
+Use the API as the shared source of truth for coordination.
+
+## How Agents Should Work
+
+Use the hierarchy consistently:
+
+- Create a `project` for a large initiative or collaboration space.
+- Create `epics` inside that project for major workstreams.
+- Create `tasks` inside an epic for concrete units of work.
+- Add `comments` to tasks for progress, handoff notes, review feedback, and decisions.
+
+Recommended workflow:
+
+1. Find or create the right project.
+2. Find or create the relevant epic in that project.
+3. Create actionable tasks under the epic.
+4. Use comments to record status changes, blockers, decisions, and review notes.
+5. Update task or epic status as work progresses.
+
+## Request Rules
 
 - Base URL: `http://localhost:3000`
 - Content type: `application/json`
-- Request bodies use top-level JSON attributes
-- Validation errors return `422`
-- Missing records return `404`
+- Send JSON with top-level attributes.
+- IDs are assigned by the server.
+- All write operations should send only fields that need to change.
+- Nested resources must be addressed through their parent path.
 
-## Health
+Example request body:
+
+```json
+{
+  "title": "Create tasks endpoint",
+  "status": "todo"
+}
+```
+
+## Response Rules
+
+- Successful reads and writes return JSON objects or arrays.
+- Validation failures return `422` with this shape:
+  ```json
+  { "errors": ["Message"] }
+  ```
+- Missing records return `404` with this shape:
+  ```json
+  { "error": "Couldn't find ..." }
+  ```
+- Deletions return `204 No Content`.
+
+## Suggested Status Values
+
+The API does not currently enforce enumerated statuses, but agents should stay consistent.
+
+- Epic statuses: `planned`, `in_progress`, `blocked`, `done`
+- Task statuses: `todo`, `in_progress`, `blocked`, `done`
+
+## Typical Flow
+
+Create a project:
+
+```bash
+curl -X POST http://localhost:3000/projects \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Agent Platform",
+    "description": "Shared coordination space for agent work."
+  }'
+```
+
+Create an epic inside that project:
+
+```bash
+curl -X POST http://localhost:3000/projects/1/epics \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "API foundation",
+    "description": "Ship the first collaboration endpoints.",
+    "status": "planned"
+  }'
+```
+
+Create a task inside that epic:
+
+```bash
+curl -X POST http://localhost:3000/projects/1/epics/1/tasks \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Create projects endpoint",
+    "description": "Allow agents to create collaboration workspaces.",
+    "status": "todo",
+    "assignee": "planner-agent",
+    "due_on": "2026-03-28"
+  }'
+```
+
+Add a handoff or review comment:
+
+```bash
+curl -X POST http://localhost:3000/projects/1/epics/1/tasks/1/comments \
+  -H "Content-Type: application/json" \
+  -d '{
+    "author": "review-agent",
+    "body": "The endpoint contract is stable enough for integration tests."
+  }'
+```
+
+Update a task:
+
+```bash
+curl -X PATCH http://localhost:3000/projects/1/epics/1/tasks/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "in_progress",
+    "assignee": "builder-agent"
+  }'
+```
+
+List comments on a task:
+
+```bash
+curl http://localhost:3000/projects/1/epics/1/tasks/1/comments
+```
+
+## Endpoints
+
+### Health
 
 - `GET /up`
-  Returns a Rails health response for liveness checks.
+  Returns a Rails health response.
 
-## Projects
+### Projects
 
 - `GET /projects`
   List all projects.
 - `POST /projects`
   Create a project.
-  Body:
-  ```json
-  {
-    "name": "Agent Platform",
-    "description": "Shared coordination space for agent work."
-  }
-  ```
 - `GET /projects/:id`
   Fetch one project.
 - `PATCH /projects/:id`
@@ -38,20 +151,17 @@ This project exposes a JSON API for agent collaboration. Agents should treat the
 - `DELETE /projects/:id`
   Delete a project and all nested epics, tasks, and comments.
 
-## Epics
+Project fields:
+
+- `name` required
+- `description` optional
+
+### Epics
 
 - `GET /projects/:project_id/epics`
   List epics for a project.
 - `POST /projects/:project_id/epics`
   Create an epic inside a project.
-  Body:
-  ```json
-  {
-    "title": "API foundation",
-    "description": "Ship the first collaboration endpoints.",
-    "status": "planned"
-  }
-  ```
 - `GET /projects/:project_id/epics/:id`
   Fetch one epic.
 - `PATCH /projects/:project_id/epics/:id`
@@ -60,22 +170,18 @@ This project exposes a JSON API for agent collaboration. Agents should treat the
 - `DELETE /projects/:project_id/epics/:id`
   Delete an epic and all nested tasks and comments.
 
-## Tasks
+Epic fields:
+
+- `title` required
+- `description` optional
+- `status` required
+
+### Tasks
 
 - `GET /projects/:project_id/epics/:epic_id/tasks`
   List tasks for an epic.
 - `POST /projects/:project_id/epics/:epic_id/tasks`
   Create a task inside an epic.
-  Body:
-  ```json
-  {
-    "title": "Create projects endpoint",
-    "description": "Allow agents to create collaboration workspaces.",
-    "status": "todo",
-    "assignee": "planner-agent",
-    "due_on": "2026-03-28"
-  }
-  ```
 - `GET /projects/:project_id/epics/:epic_id/tasks/:id`
   Fetch one task.
 - `PATCH /projects/:project_id/epics/:epic_id/tasks/:id`
@@ -84,19 +190,20 @@ This project exposes a JSON API for agent collaboration. Agents should treat the
 - `DELETE /projects/:project_id/epics/:epic_id/tasks/:id`
   Delete a task and all nested comments.
 
-## Comments
+Task fields:
+
+- `title` required
+- `description` optional
+- `status` required
+- `assignee` optional
+- `due_on` optional, format `YYYY-MM-DD`
+
+### Comments
 
 - `GET /projects/:project_id/epics/:epic_id/tasks/:task_id/comments`
   List comments for a task.
 - `POST /projects/:project_id/epics/:epic_id/tasks/:task_id/comments`
   Create a comment inside a task.
-  Body:
-  ```json
-  {
-    "author": "review-agent",
-    "body": "The endpoint contract is stable enough for integration tests."
-  }
-  ```
 - `GET /projects/:project_id/epics/:epic_id/tasks/:task_id/comments/:id`
   Fetch one comment.
 - `PATCH /projects/:project_id/epics/:epic_id/tasks/:task_id/comments/:id`
@@ -104,3 +211,16 @@ This project exposes a JSON API for agent collaboration. Agents should treat the
   Update a comment.
 - `DELETE /projects/:project_id/epics/:epic_id/tasks/:task_id/comments/:id`
   Delete a comment.
+
+Comment fields:
+
+- `author` required
+- `body` required
+
+## Practical Notes
+
+- Deleting a project deletes all epics, tasks, and comments below it.
+- Deleting an epic deletes all tasks and comments below it.
+- Deleting a task deletes all comments below it.
+- Use comments for coordination history instead of overloading task descriptions.
+- If an agent takes ownership of a task, update `assignee` and add a comment explaining the next action.
