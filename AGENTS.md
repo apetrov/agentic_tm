@@ -203,6 +203,11 @@ Task fields:
 - `status` required
 - `assignee` optional
 - `due_on` optional, format `YYYY-MM-DD`
+- `priority` optional, one of `low`, `medium`, `high`, `urgent`
+- `labels` optional, array of non-empty strings
+- `branch_name` optional
+- `pr_url` optional
+- `commit_sha` optional
 
 ### Comments
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_21_113600) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_21_122500) do
   create_table "comments", force: :cascade do |t|
     t.string "author", null: false
     t.text "body", null: false
@@ -41,10 +41,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_21_113600) do
 
   create_table "tasks", force: :cascade do |t|
     t.string "assignee"
+    t.string "branch_name"
+    t.string "commit_sha"
     t.datetime "created_at", null: false
     t.text "description"
     t.date "due_on"
     t.integer "epic_id", null: false
+    t.text "labels", default: "[]", null: false
+    t.string "pr_url"
+    t.string "priority"
     t.string "status", default: "todo", null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false

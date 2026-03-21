@@ -52,7 +52,9 @@ class TasksController < ApplicationController
   end
 
   def task_params
-    params.permit(:title, :description, :status, :assignee, :due_on)
+    permitted = params.permit(:title, :description, :status, :assignee, :due_on, :priority, :branch_name, :pr_url, :commit_sha, labels: [])
+    permitted[:labels] = params[:labels] if params.key?(:labels)
+    permitted
   end
 
   def filtered_tasks
