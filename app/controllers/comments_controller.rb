@@ -54,6 +54,8 @@ class CommentsController < ApplicationController
   end
 
   def comment_params
-    params.permit(:author, :body)
+    return params.require(:comment).permit(:author, :body) if params[:comment].is_a?(ActionController::Parameters)
+
+    ActionController::Parameters.new(params.slice(:author, :body).to_h).permit(:author, :body)
   end
 end
