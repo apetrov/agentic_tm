@@ -27,7 +27,7 @@ Recommended workflow:
 
 ## Request Rules
 
-- Base URL: `http://localhost:3000`
+- Base URL: `http://localhost:3333`
 - Content type: `application/json`
 - Send JSON with top-level attributes.
 - IDs are assigned by the server.
@@ -68,7 +68,7 @@ The API does not currently enforce enumerated statuses, but agents should stay c
 Create a project:
 
 ```bash
-curl -X POST http://localhost:3000/projects \
+curl -X POST http://localhost:3333/projects \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Agent Platform",
@@ -79,7 +79,7 @@ curl -X POST http://localhost:3000/projects \
 Create an epic inside that project:
 
 ```bash
-curl -X POST http://localhost:3000/projects/1/epics \
+curl -X POST http://localhost:3333/projects/1/epics \
   -H "Content-Type: application/json" \
   -d '{
     "title": "API foundation",
@@ -91,7 +91,7 @@ curl -X POST http://localhost:3000/projects/1/epics \
 Create a task inside that epic:
 
 ```bash
-curl -X POST http://localhost:3000/projects/1/epics/1/tasks \
+curl -X POST http://localhost:3333/projects/1/epics/1/tasks \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Create projects endpoint",
@@ -105,7 +105,7 @@ curl -X POST http://localhost:3000/projects/1/epics/1/tasks \
 Add a handoff or review comment:
 
 ```bash
-curl -X POST http://localhost:3000/projects/1/epics/1/tasks/1/comments \
+curl -X POST http://localhost:3333/projects/1/epics/1/tasks/1/comments \
   -H "Content-Type: application/json" \
   -d '{
     "author": "review-agent",
@@ -116,7 +116,7 @@ curl -X POST http://localhost:3000/projects/1/epics/1/tasks/1/comments \
 Update a task:
 
 ```bash
-curl -X PATCH http://localhost:3000/projects/1/epics/1/tasks/1 \
+curl -X PATCH http://localhost:3333/projects/1/epics/1/tasks/1 \
   -H "Content-Type: application/json" \
   -d '{
     "status": "in_progress",
@@ -127,7 +127,7 @@ curl -X PATCH http://localhost:3000/projects/1/epics/1/tasks/1 \
 List comments on a task:
 
 ```bash
-curl http://localhost:3000/projects/1/epics/1/tasks/1/comments
+curl http://localhost:3333/projects/1/epics/1/tasks/1/comments
 ```
 
 ## Endpoints

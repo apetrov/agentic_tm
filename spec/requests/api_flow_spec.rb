@@ -8,6 +8,8 @@ RSpec.describe "API flow" do
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq("text/markdown")
       expect(response.body).to include("This file explains how agents should use the Agentic Task Manager API.")
+      expect(response.body).to include("Base URL: `http://localhost:3333`")
+      expect(response.body).not_to include("http://localhost:3000")
     end
   end
 
