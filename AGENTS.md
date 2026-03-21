@@ -144,7 +144,7 @@ curl http://localhost:3000/projects/1/epics/1/tasks/1/comments
 - `POST /projects`
   Create a project.
 - `GET /projects/:id`
-  Fetch one project.
+  Fetch one project, including nested epics and their tasks.
 - `PATCH /projects/:id`
 - `PUT /projects/:id`
   Update a project.

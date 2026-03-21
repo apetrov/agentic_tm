@@ -6,7 +6,7 @@ class ProjectsController < ApplicationController
   end
 
   def show
-    render json: @project
+    render json: @project.as_json(include: { epics: { include: :tasks } })
   end
 
   def create
@@ -35,7 +35,7 @@ class ProjectsController < ApplicationController
   private
 
   def set_project
-    @project = Project.find(params[:id])
+    @project = Project.includes(epics: :tasks).find(params[:id])
   end
 
   def project_params
