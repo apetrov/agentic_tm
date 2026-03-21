@@ -46,6 +46,7 @@ If you prefer to invoke Rails directly, `make run` wraps `bin/rails server --por
 - `GET /projects/:id` returns the full nested project status including epics, tasks, and comments
 - `GET /projects/lookup?git_repo=...` resolves a project from repo context using the normalized repo id
 - Malformed `git_repo` values are rejected with `422` on create, update, and lookup
+- `GET /projects/:project_id/epics/:epic_id/tasks` accepts optional `status`, `assignee`, and `updated_since` filters for agent workflows
 - Epic statuses are enforced as `planned`, `in_progress`, `blocked`, or `done`
 - Task statuses are enforced as `todo`, `in_progress`, `blocked`, or `done`
 - Comments accept either top-level JSON attributes or nested `comment` payloads

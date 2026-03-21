@@ -4,7 +4,10 @@ class TasksController < ApplicationController
   before_action :set_task, only: %i[show update destroy]
 
   def index
-    render json: @epic.tasks.order(:created_at)
+    tasks = filtered_tasks
+    return if performed?
+
+    render json: tasks
   end
 
   def show
@@ -50,5 +53,29 @@ class TasksController < ApplicationController
 
   def task_params
     params.permit(:title, :description, :status, :assignee, :due_on)
+  end
+
+  def filtered_tasks
+    tasks = @epic.tasks.ordered
+
+    if params[:status].present?
+      unless Task::STATUSES.include?(params[:status])
+        render json: { errors: [Task::STATUS_FILTER_ERROR] }, status: :unprocessable_entity
+        return
+      end
+
+      tasks = tasks.with_status(params[:status])
+    end
+
+    tasks = tasks.with_assignee(params[:assignee]) if params[:assignee].present?
+
+    if params[:updated_since].present?
+      updated_since = Time.zone.iso8601(params[:updated_since])
+      tasks = tasks.updated_since(updated_since)
+    end
+
+    tasks
+  rescue ArgumentError
+    render json: { errors: [Task::UPDATED_SINCE_FILTER_ERROR] }, status: :unprocessable_entity
   end
 end

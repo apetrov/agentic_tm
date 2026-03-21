@@ -185,7 +185,7 @@ Epic fields:
 ### Tasks
 
 - `GET /projects/:project_id/epics/:epic_id/tasks`
-  List tasks for an epic.
+  List tasks for an epic. Supports optional `status`, `assignee`, and `updated_since` query filters; invalid `status` or `updated_since` values return `422`.
 - `POST /projects/:project_id/epics/:epic_id/tasks`
   Create a task inside an epic.
 - `GET /projects/:project_id/epics/:epic_id/tasks/:id`
