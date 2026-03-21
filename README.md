@@ -21,11 +21,13 @@ The application is API-only. Human and agent consumers should rely on `AGENTS.md
 bundle install
 bin/rails db:prepare
 make run
+bundle exec rspec
 ```
 
 The default health check is available at `GET /up`.
 
 If you prefer to invoke Rails directly, `make run` wraps `bin/rails server --port 3333`.
+Run the test suite with `bundle exec rspec`.
 
 ## Resource Model
 

@@ -34,5 +34,15 @@ module AgenticTm
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    config.generators do |generate|
+      generate.test_framework :rspec,
+        fixtures: true,
+        request_specs: true,
+        helper_specs: false,
+        routing_specs: false,
+        view_specs: false
+      generate.system_tests nil
+    end
   end
 end
