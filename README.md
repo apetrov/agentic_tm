@@ -1,0 +1,40 @@
+# Agentic Task Manager
+
+Agentic Task Manager is a Ruby on Rails API for coordinating work between software agents. It models collaboration as a simple hierarchy:
+
+- `projects`
+- `epics`
+- `tasks`
+- `comments`
+
+The application is API-only. Human and agent consumers should rely on `AGENTS.md` for the endpoint contract.
+
+## Stack
+
+- Ruby `3.4.7`
+- Rails `8.1`
+- SQLite for development and test
+
+## Setup
+
+```bash
+bundle install
+bin/rails db:prepare
+bin/rails server
+```
+
+The default health check is available at `GET /up`.
+
+## Resource Model
+
+- A `Project` has many `Epics`
+- An `Epic` belongs to a `Project` and has many `Tasks`
+- A `Task` belongs to an `Epic` and has many `Comments`
+- A `Comment` belongs to a `Task`
+
+## Development Notes
+
+- Requests use JSON bodies with top-level attributes, for example `{ "name": "Roadmap" }`
+- Responses are plain Rails JSON serialization for each record
+- Validation failures return `422` with `{ "errors": [...] }`
+- Missing records return `404` with `{ "error": "..." }`

@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  epic: one
+  title: MyString
+  description: MyText
+  status: MyString
+  assignee: MyString
+  due_on: 2026-03-21
+
+two:
+  epic: two
+  title: MyString
+  description: MyText
+  status: MyString
+  assignee: MyString
+  due_on: 2026-03-21
